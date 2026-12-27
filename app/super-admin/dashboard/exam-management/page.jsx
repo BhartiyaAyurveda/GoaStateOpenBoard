@@ -1360,14 +1360,25 @@ function RollNumbersTab({
                                 )}
                               </td>
                               <td className="px-4 py-2.5 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => handleUnallot(s.id)}
-                                  title="Remove Roll Number"
-                                  className="p-1.5 rounded-lg hover:bg-red-50 text-[#4a6090] hover:text-red-600 transition-colors"
-                                >
-                                  <XCircle className="w-4 h-4" />
-                                </button>
+                                <div className="inline-flex items-center gap-1.5">
+                                  <a
+                                    href={`/super-admin/dashboard/admit-cards/${s.id}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    title="Open admit card to print or save as PDF"
+                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#d3e1f5] px-3 py-1.5 text-[14px] font-bold text-[#082a63] transition-colors hover:bg-[#eaf2fd]"
+                                  >
+                                    <Printer className="h-3.5 w-3.5" /> Admit card
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUnallot(s.id)}
+                                    title="Remove Roll Number"
+                                    className="p-1.5 rounded-lg hover:bg-red-50 text-[#4a6090] hover:text-red-600 transition-colors"
+                                  >
+                                    <XCircle className="w-4 h-4" />
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           );
@@ -1411,6 +1422,10 @@ function RollNumbersTab({
                               <dd className="break-words text-[#3d5688]">{s.colleges?.college_name || "—"}</dd>
                             </div>
                           </dl>
+                          <a href={`/super-admin/dashboard/admit-cards/${s.id}`} target="_blank" rel="noreferrer"
+                            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#d3e1f5] text-[14.5px] font-bold text-[#082a63] transition-colors hover:bg-[#eaf2fd]">
+                            <Printer className="h-4 w-4" /> Open / download admit card
+                          </a>
                         </div>
                       );
                     })}

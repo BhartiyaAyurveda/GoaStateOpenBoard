@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
+import { cleanSubjectName, findDuplicateSubject } from "@/lib/subject-duplicates";
 
 export async function GET(request) {
   const session = await requireAdmin(request);
@@ -24,9 +25,14 @@ export async function POST(request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await request.json();
-  const { course_name, subject_name, subject_code, theory_max, practical_max, ca_max, year_number } = body;
+  const { course_name, subject_code, theory_max, practical_max, ca_max, year_number } = body;
+  const subject_name = cleanSubjectName(body.subject_name);
 
   if (!course_name || !subject_name) return NextResponse.json({ error: "course_name and subject_name are required" }, { status: 400 });
+
+  const { duplicate, error: dupError } = await findDuplicateSubject({ courseName: course_name, yearNumber: year_number, subjectName: subject_name });
+  if (dupError) return NextResponse.json({ error: "Could not check the existing subjects. Please try again." }, { status: 500 });
+  if (duplicate) return NextResponse.json({ error: `"${subject_name}" is already added to this course.` }, { status: 409 });
 
   const { data, error } = await supabaseAdmin
     .from("course_subjects")

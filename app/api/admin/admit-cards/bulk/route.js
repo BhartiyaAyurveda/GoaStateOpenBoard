@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { getAdmitCardData } from "@/lib/admit-card-data";
 import { get6DigitSession } from "@/lib/enrollment-roll-utils";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function GET(request) {
   const session = await requireAdmin(request);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -11,6 +13,8 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const exam_session_id = searchParams.get("exam_session_id");
   if (!exam_session_id) return NextResponse.json({ error: "exam_session_id required" }, { status: 400 });
+  // the id goes into a filter string below, so only a real id is accepted
+  if (!UUID.test(exam_session_id)) return NextResponse.json({ error: "Invalid exam session." }, { status: 400 });
 
   const { data: examSession } = await supabaseAdmin
     .from("exam_sessions")
